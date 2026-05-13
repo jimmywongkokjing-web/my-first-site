@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyLow — Cheapest Flights from Singapore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080e1c;--bg2:#0f1829;
+  --blue:#3b82f6;--blue2:#93c5fd;
+  --accent:#06d6a0;--hot:#f97316;
+  --text:#f0f6ff;--muted:#7a8fad;
+  --card:rgba(255,255,255,0.05);--border:rgba(255,255,255,0.09);
+  --r:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.glow{position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(80px)}
+.g1{top:-200px;left:5%;width:700px;height:500px;background:rgba(59,130,246,0.14)}
+.g2{bottom:0;right:-150px;width:500px;height:500px;background:rgba(6,214,160,0.07)}
+.page{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:0 18px 60px}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0 0}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-1px;display:flex;align-items:center;gap:8px}
+.logo em{font-style:normal;color:var(--accent)}
+.ldot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.nbadge{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:100px;padding:4px 13px}
+
+.hero{padding:42px 0 26px}
+h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(30px,5vw,54px);line-height:1.05;letter-spacing:-2px;margin-bottom:10px}
+h1 span{color:var(--accent)}
+.hsub{font-size:15px;color:var(--muted);line-height:1.6;font-weight:300;max-width:500px}
+
+.scard{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:20px;padding:20px 22px;margin-bottom:30px}
+.sr{display:grid;gap:11px;align-items:end}
+.sr1{grid-template-columns:1fr 1fr 1fr 1fr auto}
+.sr2{grid-template-columns:1fr 1fr 1fr;margin-top:11px}
+@media(max-width:740px){.sr1,.sr2{grid-template-columns:1fr 1fr}.gobtn{grid-column:1/-1}}
+.sf{display:flex;flex-direction:column;gap:5px}
+.sf label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:500}
+.sf select,.sf input{background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;width:100%;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sf select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' stroke='%237a8fad' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.sf select option{background:#0f1829;color:var(--text)}
+.sf select:focus,.sf input:focus{border-color:var(--blue)}
+.gobtn{background:var(--blue);border:none;border-radius:10px;padding:10px 24px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;height:44px;align-self:flex-end;transition:background .15s,transform .1s;white-space:nowrap}
+.gobtn:hover{background:var(--blue2);color:#0f1829}
+.gobtn:active{transform:scale(.97)}
+.gobtn:disabled{background:#1c2d45;cursor:not-allowed;color:var(--muted)}
+
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.st{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.ss{font-size:13px;color:var(--muted)}
+
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.flbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.fpill{background:var(--card);border:1px solid var(--border);border-radius:100px;padding:5px 15px;font-size:12px;cursor:pointer;transition:all .15s;color:var(--muted);white-space:nowrap;user-select:none}
+.fpill:hover{border-color:var(--blue);color:var(--text)}
+.fpill.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}
+
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-bottom:44px}
+.dcard{border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--border);transition:transform .18s,border-color .18s,box-shadow .18s;background:var(--bg2);display:flex;flex-direction:column;position:relative}
+.dcard:hover{transform:translateY(-4px);border-color:rgba(59,130,246,.45);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.rank-badge{position:absolute;top:10px;left:10px;z-index:2;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;padding:3px 9px;border-radius:100px;backdrop-filter:blur(8px)}
+.rank-1{background:rgba(249,115,22,.85);color:#fff}
+.rank-2{background:rgba(59,130,246,.8);color:#fff}
+.rank-3{background:rgba(255,255,255,.15);color:#fff}
+.dimg{width:100%;height:128px;object-fit:cover;display:block;background:linear-gradient(135deg,#1a2d50,#0a1628)}
+.dbody{padding:14px 16px;flex:1;display:flex;flex-direction:column}
+.dbadge{font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;padding:3px 9px;border-radius:100px;display:inline-block;margin-bottom:9px;width:fit-content}
+.bh{background:rgba(249,115,22,.18);color:var(--hot)}
+.bd{background:rgba(6,214,160,.13);color:var(--accent)}
+.bp{background:rgba(59,130,246,.18);color:var(--blue2)}
+.dcities{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:2px}
+.ddest{font-size:12px;color:var(--muted);margin-bottom:10px;flex:1}
+.dprice{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--accent);letter-spacing:-1px}
+.dprice-loading{font-size:14px;color:var(--muted);animation:pulse2 1.2s infinite}
+@keyframes pulse2{0%,100%{opacity:.3}50%{opacity:1}}
+.dairline{font-size:11px;color:var(--muted);margin-top:3px}
+
+.errmsg{display:none;background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.2);border-radius:10px;padding:12px 16px;color:#fb923c;font-size:13px;margin-bottom:13px}
+.loading{display:none;text-align:center;padding:40px;color:var(--muted)}
+.spin{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 11px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.frow{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:15px 18px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:13px;text-decoration:none;color:inherit;transition:border-color .18s,background .18s}
+.frow:hover{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.05)}
+.froute{display:flex;align-items:center;gap:8px}
+.fap{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.5px}
+.fmid{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:55px}
+.fline{width:100%;height:1px;background:var(--border);position:relative}
+.fline::after{content:'✈';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;background:var(--bg);padding:0 3px;color:var(--muted)}
+.fstops{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.fstops.direct{color:var(--accent)}
+.fmeta{font-size:12px;color:var(--muted);line-height:1.8}
+.fpw{text-align:right}
+.fprice{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-1px}
+.ffrom{font-size:10px;color:var(--muted);margin-bottom:5px}
+.bookbtn{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:6px 15px;font-size:12px;font-weight:500;text-decoration:none;transition:background .15s}
+.bookbtn:hover{background:var(--blue2);color:#0f1829}
+.fallback{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px;text-align:center;margin-bottom:28px}
+
+footer{text-align:center;padding:32px 0 20px;color:var(--muted);font-size:12px;line-height:2;border-top:1px solid var(--border);margin-top:10px}
+footer a{color:var(--blue2);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="page">
+
+<nav>
+  <div class="logo"><div class="ldot"></div>Fly<em>Low</em></div>
+  <div class="nbadge" id="priceStatus">Loading live prices…</div>
+</nav>
+
+<div class="hero">
+  <h1>Cheap flights<br>from <span>Singapore</span>.</h1>
+  <p class="hsub">Real prices from 700+ airlines, sorted cheapest first. Click any card to book instantly on Aviasales.</p>
+</div>
+
+<div class="scard">
+  <div class="sr sr1">
+    <div class="sf">
+      <label>From — Country</label>
+      <select id="fromCountry" onchange="updateFromCities()">
+        <option value="SG">Singapore</option>
+        <option value="MY">Malaysia</option>
+        <option value="AU">Australia</option>
+        <option value="ID">Indonesia</option>
+      </select>
+    </div>
+    <div class="sf">
+      <label>From — Airport</label>
+      <select id="fromAirport"></select>
+    </div>
+    <div class="sf">
+      <label>To — Country</label>
+      <select id="toCountry" onchange="updateToCities()">
+        <option value="">— Select country —</option>
+        <option value="TH">🇹🇭 Thailand</option>
+        <option value="JP">🇯🇵 Japan</option>
+        <option value="ID">🇮🇩 Indonesia</option>
+        <option value="MY">🇲🇾 Malaysia</option>
+        <option value="KR">🇰🇷 South Korea</option>
+        <option value="AU">🇦🇺 Australia</option>
+        <option value="HK">🇭🇰 Hong Kong</option>
+        <option value="TW">🇹🇼 Taiwan</option>
+        <option value="VN">🇻🇳 Vietnam</option>
+        <option value="PH">🇵🇭 Philippines</option>
+        <option value="IN">🇮🇳 India</option>
+        <option value="AE">🇦🇪 UAE</option>
+        <option value="GB">🇬🇧 United Kingdom</option>
+        <option value="FR">🇫🇷 France</option>
+        <option value="DE">🇩🇪 Germany</option>
+        <option value="IT">🇮🇹 Italy</option>
+        <option value="US">🇺🇸 United States</option>
+        <option value="NZ">🇳🇿 New Zealand</option>
+        <option value="CN">🇨🇳 China</option>
+        <option value="MM">🇲🇲 Myanmar</option>
+        <option value="KH">🇰🇭 Cambodia</option>
+        <option value="VN">🇻🇳 Vietnam</option>
+      </select>
+    </div>
+    <div class="sf">
+      <label>To — Airport</label>
+      <select id="toAirport"><option value="">— select country first —</option></select>
+    </div>
+    <button class="gobtn" id="searchBtn" onclick="doSearch()">Search →</button>
+  </div>
+  <div class="sr sr2">
+    <div class="sf"><label>Depart date</label><input type="date" id="depart"></div>
+    <div class="sf"><label>Return (optional)</label><input type="date" id="return_d"></div>
+    <div class="sf"><label>Passengers</label>
+      <select id="pax">
+        <option value="1">1 adult</option>
+        <option value="2">2 adults</option>
+        <option value="3">3 adults</option>
+        <option value="4">4 adults</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="errmsg" id="errBox"></div>
+<div class="loading" id="loadBox"><div class="spin"></div>Searching…</div>
+<div id="resultsWrap"></div>
+
+<div class="sh">
+  <div class="st">Best deals from Singapore</div>
+  <div class="ss">Live prices · sorted cheapest first</div>
+</div>
+
+<div class="fbar">
+  <span class="flbl">Region:</span>
+  <div class="fpill on" id="rp-all" onclick="setRegion('all')">All</div>
+  <div class="fpill" id="rp-sea" onclick="setRegion('sea')">SE Asia</div>
+  <div class="fpill" id="rp-ea" onclick="setRegion('ea')">East Asia</div>
+  <div class="fpill" id="rp-pac" onclick="setRegion('pac')">Pacific / AU</div>
+  <div class="fpill" id="rp-long" onclick="setRegion('long')">Long-haul</div>
+</div>
+
+<div class="dgrid" id="dealsGrid"></div>
+
+<footer>
+  © 2026 FlyLow &nbsp;·&nbsp;
+  Powered by <a href="https://www.aviasales.com/?marker=728145" target="_blank">Aviasales</a>
+  via <a href="https://travelpayouts.com" target="_blank">Travelpayouts</a><br>
+  Booking through our links supports this site at no extra cost to you.
+</footer>
+</div>
+
+<script>
+const MARKER = '728145';
+
+const AIRPORTS = {
+  SG:[{c:'SIN',n:'Singapore Changi (SIN)'}],
+  MY:[{c:'KUL',n:'Kuala Lumpur (KUL)'},{c:'JHB',n:'Johor Bahru (JHB)'},{c:'PEN',n:'Penang (PEN)'}],
+  AU:[{c:'SYD',n:'Sydney (SYD)'},{c:'MEL',n:'Melbourne (MEL)'},{c:'BNE',n:'Brisbane (BNE)'},{c:'PER',n:'Perth (PER)'}],
+  ID:[{c:'DPS',n:'Bali / Denpasar (DPS)'},{c:'CGK',n:'Jakarta (CGK)'},{c:'SUB',n:'Surabaya (SUB)'},{c:'LOP',n:'Lombok (LOP)'}],
+  TH:[{c:'BKK',n:'Bangkok Suvarnabhumi (BKK)'},{c:'DMK',n:'Bangkok Don Mueang (DMK)'},{c:'HKT',n:'Phuket (HKT)'},{c:'CNX',n:'Chiang Mai (CNX)'}],
+  JP:[{c:'NRT',n:'Tokyo Narita (NRT)'},{c:'HND',n:'Tokyo Haneda (HND)'},{c:'KIX',n:'Osaka (KIX)'},{c:'CTS',n:'Sapporo (CTS)'},{c:'FUK',n:'Fukuoka (FUK)'}],
+  KR:[{c:'ICN',n:'Seoul Incheon (ICN)'},{c:'CJU',n:'Jeju (CJU)'}],
+  HK:[{c:'HKG',n:'Hong Kong (HKG)'}],
+  TW:[{c:'TPE',n:'Taipei Taoyuan (TPE)'},{c:'KHH',n:'Kaohsiung (KHH)'}],
+  VN:[{c:'SGN',n:'Ho Chi Minh City (SGN)'},{c:'HAN',n:'Hanoi (HAN)'},{c:'DAD',n:'Da Nang (DAD)'}],
+  PH:[{c:'MNL',n:'Manila (MNL)'},{c:'CEB',n:'Cebu (CEB)'},{c:'KLO',n:'Kalibo / Boracay (KLO)'}],
+  IN:[{c:'DEL',n:'Delhi (DEL)'},{c:'BOM',n:'Mumbai (BOM)'},{c:'MAA',n:'Chennai (MAA)'}],
+  AE:[{c:'DXB',n:'Dubai (DXB)'},{c:'AUH',n:'Abu Dhabi (AUH)'}],
+  GB:[{c:'LHR',n:'London Heathrow (LHR)'},{c:'LGW',n:'London Gatwick (LGW)'}],
+  FR:[{c:'CDG',n:'Paris CDG (CDG)'}],
+  DE:[{c:'FRA',n:'Frankfurt (FRA)'},{c:'MUC',n:'Munich (MUC)'}],
+  IT:[{c:'FCO',n:'Rome (FCO)'},{c:'MXP',n:'Milan (MXP)'}],
+  US:[{c:'LAX',n:'Los Angeles (LAX)'},{c:'JFK',n:'New York JFK (JFK)'},{c:'SFO',n:'San Francisco (SFO)'}],
+  NZ:[{c:'AKL',n:'Auckland (AKL)'}],
+  CN:[{c:'PEK',n:'Beijing (PEK)'},{c:'PVG',n:'Shanghai (PVG)'},{c:'CAN',n:'Guangzhou (CAN)'}],
+  MM:[{c:'RGN',n:'Yangon (RGN)'}],
+  KH:[{c:'PNH',n:'Phnom Penh (PNH)'},{c:'REP',n:'Siem Reap (REP)'}],
+};
+
+function getAirportName(code){return Object.values(AIRPORTS).flat().find(a=>a.c===code)?.n||code;}
+function populateSel(el,list,ph){el.innerHTML=(ph?`<option value="">${ph}</option>`:'')+list.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');}
+function updateFromCities(){populateSel(document.getElementById('fromAirport'),AIRPORTS[document.getElementById('fromCountry').value]||[]);}
+function updateToCities(){
+  const c=document.getElementById('toCountry').value;
+  if(!c){document.getElementById('toAirport').innerHTML='<option value="">— select country first —</option>';return;}
+  populateSel(document.getElementById('toAirport'),AIRPORTS[c]||[],null);
+}
+updateFromCities();
+
+function affLink(o,d,dep,ret,pax){
+  pax=pax||1;
+  let u=`https://www.aviasales.com/search/${o}`;
+  if(dep){const dt=new Date(dep);u+=String(dt.getDate()).padStart(2,'0')+String(dt.getMonth()+1).padStart(2,'0');}
+  u+=d;
+  if(ret){const dt2=new Date(ret);u+=String(dt2.getDate()).padStart(2,'0')+String(dt2.getMonth()+1).padStart(2,'0');}
+  u+=`${pax}?marker=${MARKER}`;
+  return u;
+}
+
+// ── Destination config (no prices — fetched live) ─────────────────────────────
+const DEST_CONFIG = [
+  {code:'KUL',city:'Kuala Lumpur',country:'Malaysia',  region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=400&q=70'},
+  {code:'CGK',city:'Jakarta',     country:'Indonesia', region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1555899434-94d1368aa7af?w=400&q=70'},
+  {code:'SGN',city:'Ho Chi Minh', country:'Vietnam',   region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=400&q=70'},
+  {code:'BKK',city:'Bangkok',     country:'Thailand',  region:'sea',badge:'bh',lbl:'🔥 Hot', img:'https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=400&q=70'},
+  {code:'DMK',city:'Bangkok DMK', country:'Thailand',  region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=400&q=70'},
+  {code:'HAN',city:'Hanoi',       country:'Vietnam',   region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1578037870498-8fb3e43a5dc4?w=400&q=70'},
+  {code:'DAD',city:'Da Nang',     country:'Vietnam',   region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=400&q=70'},
+  {code:'MNL',city:'Manila',      country:'Philippines',region:'sea',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=400&q=70'},
+  {code:'DPS',city:'Bali',        country:'Indonesia', region:'sea',badge:'bh',lbl:'🔥 Hot', img:'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=70'},
+  {code:'HKT',city:'Phuket',      country:'Thailand',  region:'sea',badge:'bh',lbl:'🔥 Hot', img:'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=400&q=70'},
+  {code:'CNX',city:'Chiang Mai',  country:'Thailand',  region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1600971289628-ad3c83afc2fb?w=400&q=70'},
+  {code:'CEB',city:'Cebu',        country:'Philippines',region:'sea',badge:'bd',lbl:'Deal',  img:'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=400&q=70'},
+  {code:'RGN',city:'Yangon',      country:'Myanmar',   region:'sea',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1545262810-77515befe149?w=400&q=70'},
+  {code:'HKG',city:'Hong Kong',   country:'Hong Kong', region:'ea', badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1536431311719-398b6704d4cc?w=400&q=70'},
+  {code:'TPE',city:'Taipei',      country:'Taiwan',    region:'ea', badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1470004914212-05527e49370b?w=400&q=70'},
+  {code:'FUK',city:'Fukuoka',     country:'Japan',     region:'ea', badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=70'},
+  {code:'KIX',city:'Osaka',       country:'Japan',     region:'ea', badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1589182373726-e4f658ab50f0?w=400&q=70'},
+  {code:'ICN',city:'Seoul',       country:'South Korea',region:'ea',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1517154421773-0529f29ea451?w=400&q=70'},
+  {code:'NRT',city:'Tokyo',       country:'Japan',     region:'ea', badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&q=70'},
+  {code:'PER',city:'Perth',       country:'Australia', region:'pac',badge:'bd',lbl:'Deal',   img:'https://images.unsplash.com/photo-1573935448851-88b1f8202359?w=400&q=70'},
+  {code:'MEL',city:'Melbourne',   country:'Australia', region:'pac',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1514395462725-fb4566210144?w=400&q=70'},
+  {code:'SYD',city:'Sydney',      country:'Australia', region:'pac',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=400&q=70'},
+  {code:'DXB',city:'Dubai',       country:'UAE',       region:'long',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&q=70'},
+  {code:'LHR',city:'London',      country:'UK',        region:'long',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&q=70'},
+  {code:'CDG',city:'Paris',       country:'France',    region:'long',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=70'},
+  {code:'JFK',city:'New York',    country:'USA',       region:'long',badge:'bp',lbl:'Popular',img:'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=400&q=70'},
+];
+
+// Live prices stored here after fetch
+const livePrices = {}; // code → {price, airline, dep_date}
+let regionMode = 'all';
+let pricesLoaded = 0;
+
+// ── Fetch prices via serverless proxy ────────────────────────────────────────
+async function fetchPrice(code) {
+  try {
+    // /api/prices is the Vercel serverless function
+    const res = await fetch(`/api/prices?origin=SIN&destination=${code}&currency=sgd`);
+    if (!res.ok) return;
+    const json = await res.json();
+    const raw = json.data?.[code];
+    if (!json.success || !raw) return;
+    const flights = Object.values(raw).sort((a,b)=>a.price-b.price);
+    if (!flights.length) return;
+    livePrices[code] = {price: flights[0].price, airline: flights[0].airline||'', dep_date: flights[0].depart_date||''};
+    pricesLoaded++;
+    // Update card in place
+    updateCard(code);
+  } catch(e) { /* silent */ }
+}
+
+async function loadAllPrices() {
+  document.getElementById('priceStatus').textContent = 'Fetching live prices…';
+  renderDeals(); // show skeletons first
+  // Fetch in batches of 4
+  const codes = DEST_CONFIG.map(d=>d.code);
+  for (let i=0; i<codes.length; i+=4) {
+    await Promise.all(codes.slice(i,i+4).map(fetchPrice));
+  }
+  const now = new Date().toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('priceStatus').textContent = `✦ ${pricesLoaded} live prices · ${now}`;
+}
+
+function updateCard(code) {
+  const el = document.getElementById('price-'+code);
+  if (!el) return;
+  const p = livePrices[code];
+  if (!p) return;
+  el.innerHTML = `<div class="dprice">S$${p.price}</div>`;
+  const al = document.getElementById('airline-'+code);
+  if (al && p.airline) al.textContent = p.airline + (p.dep_date ? ' · ' + new Date(p.dep_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : '');
+}
+
+function setRegion(r) {
+  regionMode=r;
+  ['all','sea','ea','pac','long'].forEach(x=>document.getElementById('rp-'+x).classList.toggle('on',x===r));
+  renderDeals();
+}
+
+function getSortedDeals() {
+  let items = [...DEST_CONFIG];
+  if (regionMode!=='all') items = items.filter(d=>d.region===regionMode);
+  // Sort: items with live price go first (cheapest), then no-price items
+  items.sort((a,b)=>{
+    const pa = livePrices[a.code]?.price ?? 99999;
+    const pb = livePrices[b.code]?.price ?? 99999;
+    return pa - pb;
+  });
+  return items;
+}
+
+function renderDeals() {
+  const items = getSortedDeals();
+  if (!items.length) {
+    document.getElementById('dealsGrid').innerHTML='<p style="color:var(--muted);font-size:14px">No deals for this filter.</p>';
+    return;
+  }
+  document.getElementById('dealsGrid').innerHTML = items.map((d,i)=>{
+    const lp = livePrices[d.code];
+    const priceHtml = lp
+      ? `<div class="dprice">S$${lp.price}</div>`
+      : `<div class="dprice-loading">Loading…</div>`;
+    const airlineText = lp
+      ? (lp.airline + (lp.dep_date ? ' · '+new Date(lp.dep_date).toLocaleDateString('en-SG',{day:'numeric',month:'short'}) : ''))
+      : 'fetching…';
+    const rank = lp && i<3 ? `<div class="rank-badge rank-${i+1}">#${i+1}</div>` : '';
+    return `<a class="dcard" href="${affLink('SIN',d.code,'','',1)}" target="_blank">
+      ${rank}
+      <img class="dimg" src="${d.img}" alt="${d.city}" loading="lazy" onerror="this.style.background='linear-gradient(135deg,#1a2d50,#0a1628)';this.src=''">
+      <div class="dbody">
+        <div class="dbadge ${d.badge}">${d.lbl}</div>
+        <div class="dcities">SIN → ${d.code}</div>
+        <div class="ddest">${d.city}, ${d.country}</div>
+        <div id="price-${d.code}">${priceHtml}</div>
+        <div class="dairline" id="airline-${d.code}">${airlineText}</div>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+// ── Custom search ─────────────────────────────────────────────────────────────
+function showErr(m){const b=document.getElementById('errBox');b.textContent=m;b.style.display='block';}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+function setLoad(on){document.getElementById('loadBox').style.display=on?'block':'none';document.getElementById('searchBtn').disabled=on;}
+function fmtD(s){if(!s)return'';return new Date(s).toLocaleDateString('en-SG',{day:'numeric',month:'short'});}
+
+async function doSearch(){
+  hideErr();
+  const o=document.getElementById('fromAirport').value;
+  const toC=document.getElementById('toCountry').value;
+  let d=document.getElementById('toAirport').value;
+  const dep=document.getElementById('depart').value;
+  const ret=document.getElementById('return_d').value;
+  const pax=document.getElementById('pax').value;
+  const wrap=document.getElementById('resultsWrap');
+  wrap.innerHTML='';
+  if(!o) return showErr('Please select a departure airport');
+  if(!toC) return showErr('Please select a destination country');
+  if(!dep) return showErr('Please pick a departure date');
+
+  const destList = d ? [{c:d,n:getAirportName(d)}] : (AIRPORTS[toC]||[]);
+  if(!destList.length) return showErr('No airports found for that country');
+
+  setLoad(true);
+
+  // For each airport, fetch price
+  const fetched = await Promise.all(destList.map(async ap=>{
+    try{
+      const res=await fetch(`/api/prices?origin=${o}&destination=${ap.c}&depart_date=${dep.slice(0,7)}&currency=sgd`);
+      const json=await res.json();
+      const raw=json.data?.[ap.c];
+      if(!json.success||!raw||!Object.keys(raw).length) return {ap, flights:[]};
+      return {ap, flights:Object.values(raw).sort((a,b)=>a.price-b.price)};
+    }catch(e){return {ap,flights:[]};}
+  }));
+
+  setLoad(false);
+  const hasResults = fetched.some(f=>f.flights.length>0);
+  const countryName = document.getElementById('toCountry').options[document.getElementById('toCountry').selectedIndex]?.text?.replace(/^.+\s/,'') || toC;
+
+  if(!hasResults){
+    // Show fallback links for all airports
+    let html=`<div class="sh" style="margin-bottom:12px">
+      <div class="st">Flights to ${countryName}</div>
+      <div class="ss">Search live on Aviasales →</div>
+    </div><div class="dgrid" style="margin-bottom:28px">`;
+    destList.forEach(ap=>{
+      const cfg=DEST_CONFIG.find(x=>x.code===ap.c);
+      html+=`<a class="dcard" href="${affLink(o,ap.c,dep,ret,pax)}" target="_blank">
+        ${cfg?.img?`<img class="dimg" src="${cfg.img}" alt="${ap.n}" loading="lazy">`:'<div class="dimg"></div>'}
+        <div class="dbody">
+          <div class="ddest" style="margin-bottom:12px">${ap.n}</div>
+          <div class="bookbtn">Search live prices →</div>
+        </div>
+      </a>`;
+    });
+    html+='</div>';
+    wrap.innerHTML=html;
+  } else {
+    // Show results per airport
+    let html='';
+    fetched.forEach(({ap,flights})=>{
+      if(!flights.length) return;
+      html+=`<div class="sh" style="margin-bottom:10px">
+        <div class="st">${getAirportName(o).split('(')[0].trim()} → ${ap.n.split('(')[0].trim()}</div>
+        <div class="ss">${flights.length} option${flights.length!==1?'s':''} · SGD</div>
+      </div>`;
+      flights.slice(0,5).forEach(f=>{
+        html+=`<a class="frow" href="${affLink(o,ap.c,dep,ret,pax)}" target="_blank">
+          <div class="froute">
+            <div class="fap">${o}</div>
+            <div class="fmid"><div class="fline"></div><div class="fstops ${f.transfers===0?'direct':''}">${f.transfers===0?'Direct':`${f.transfers} stop${f.transfers>1?'s':''}`}</div></div>
+            <div class="fap">${ap.c}</div>
+          </div>
+          <div class="fmeta"><div>${f.airline||'—'}</div><div>${fmtD(f.depart_date)||fmtD(dep)}</div></div>
+          <div class="fpw"><div class="ffrom">from</div><div class="fprice">S$${f.price}</div><div class="bookbtn">Book →</div></div>
+        </a>`;
+      });
+      if(flights.length>5){
+        html+=`<div style="text-align:center;padding:8px 0 20px"><a href="${affLink(o,ap.c,dep,ret,pax)}" target="_blank" style="font-size:13px;color:var(--muted);text-decoration:none">+${flights.length-5} more on Aviasales →</a></div>`;
+      }
+    });
+    wrap.innerHTML=html;
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Init
+const tom=new Date();tom.setDate(tom.getDate()+1);
+document.getElementById('depart').value=tom.toISOString().split('T')[0];
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+loadAllPrices();
+</script>
+</body>
+</html>
